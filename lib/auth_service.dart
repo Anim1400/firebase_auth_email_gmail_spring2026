@@ -20,20 +20,30 @@ class AuthService {
     return result.user;
   }
 
-  Future<User?> signInWithGoogle() async {
-    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+  Future<bool> signInWithGoogle() async {
+    try {
+      final GoogleSignIn googleSignIn = GoogleSignIn();
 
-    final GoogleSignInAuthentication googleAuth =
-        await googleUser!.authentication;
+      await googleSignIn.signOut();
+      await FirebaseAuth.instance.signOut();
 
-    final credential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
-    final result = await _auth.signInWithCredential(credential);
+      if (googleUser == null) return false;
 
-    return result.user;
+      final GoogleSignInAuthentication googleAuth =
+      await googleUser.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      await FirebaseAuth.instance.signInWithCredential(credential);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   Future<void> logout() async {

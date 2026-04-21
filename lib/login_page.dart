@@ -94,151 +94,184 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       showMessage("Google Sign-In error: ${e.toString()}");
-      print(e.toString());
     } finally {
       setState(() => isLoading = false);
     }
   }
 
+  InputDecoration inputStyle(String hint, IconData icon) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon, color: Colors.white70),
+      hintStyle: TextStyle(color: Colors.white54),
+      filled: true,
+      fillColor: Colors.white.withOpacity(0.1),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide.none,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.purple.shade50,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.lock, size: 100, color: Colors.purple),
-
-              SizedBox(height: 24),
-
-              Text(
-                "Welcome Back!",
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
-                ),
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // Background Gradient
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.blueAccent, Colors.cyan],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+            ),
+          ),
 
-              SizedBox(height: 12),
+          // Glass Card
+          Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(24),
+              child: Container(
+                padding: EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.flutter_dash,
+                        size: 70, color: Colors.white),
 
-              if (message.isNotEmpty)
-                Container(
-                  padding: EdgeInsets.all(12),
-                  margin: EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade100,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.error_outline, color: Colors.red),
-                      SizedBox(width: 8),
-                      Expanded(
+                    SizedBox(height: 12),
+
+                    Text(
+                      "Sign In",
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+
+                    SizedBox(height: 20),
+
+                    if (message.isNotEmpty)
+                      Container(
+                        padding: EdgeInsets.all(10),
+                        margin: EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         child: Text(
                           message,
-                          style: TextStyle(color: Colors.red.shade700),
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
-                    ],
-                  ),
-                ),
 
-              // Email
-              TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: "Email",
-                  prefixIcon: Icon(Icons.email),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              SizedBox(height: 16),
-
-              // Password
-              TextField(
-                controller: passwordController,
-                obscureText: isHidden,
-                decoration: InputDecoration(
-                  labelText: "Password",
-                  prefixIcon: Icon(Icons.lock),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      isHidden ? Icons.visibility : Icons.visibility_off,
+                    // Email
+                    TextField(
+                      controller: emailController,
+                      style: TextStyle(color: Colors.white),
+                      decoration: inputStyle("Email", Icons.email),
                     ),
-                    onPressed: () {
-                      setState(() => isHidden = !isHidden);
-                    },
-                  ),
-                  border: OutlineInputBorder(),
+
+                    SizedBox(height: 16),
+
+                    // Password
+                    TextField(
+                      controller: passwordController,
+                      obscureText: isHidden,
+                      style: TextStyle(color: Colors.white),
+                      decoration: inputStyle("Password", Icons.lock).copyWith(
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            isHidden
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                            color: Colors.white70,
+                          ),
+                          onPressed: () {
+                            setState(() => isHidden = !isHidden);
+                          },
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 24),
+
+                    // Login Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : login,
+                        style: ElevatedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: isLoading
+                            ? CircularProgressIndicator()
+                            : Text(
+                          "LOGIN",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 10),
+
+                    // Register
+                    TextButton(
+                      onPressed: isLoading ? null : register,
+                      child: Text(
+                        "Create Account",
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
+
+                    SizedBox(height: 16),
+
+                    Text("OR", style: TextStyle(color: Colors.white70)),
+
+                    SizedBox(height: 16),
+
+                    // Google Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: isLoading ? null : googleLogin,
+                        icon: Icon(Icons.login, color: Colors.white),
+                        label: Text(
+                          "Continue with Google",
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 14),
+                          side: BorderSide(color: Colors.white30),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-
-              SizedBox(height: 24),
-
-              // Login button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: isLoading ? null : login,
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: Colors.purple,
-                  ),
-                  child: isLoading
-                      ? CircularProgressIndicator(color: Colors.white)
-                      : Text("Login", style: TextStyle(fontSize: 18)),
-                ),
-              ),
-
-              SizedBox(height: 12),
-
-              // Register button
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: isLoading ? null : register,
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    side: BorderSide(color: Colors.purple),
-                  ),
-                  child: Text(
-                    "Register",
-                    style: TextStyle(fontSize: 18, color: Colors.purple),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 24),
-
-              Text("OR", style: TextStyle(fontSize: 16)),
-
-              SizedBox(height: 12),
-
-              // Google Sign-In
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: isLoading ? null : googleLogin,
-                  icon: Icon(Icons.g_mobiledata, color: Colors.white),
-                  label: Text(
-                    "Sign in with Google",
-                    style: TextStyle(fontSize: 18),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: Colors.red.shade700,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
